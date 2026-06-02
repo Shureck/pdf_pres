@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Презентация — PDF Presenter Mode</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="audience">
+    <div class="audience__loading" id="loading">
+      <div class="spinner"></div>
+    </div>
+
+    <div class="audience__slide">
+      <canvas id="slideCanvas"></canvas>
+    </div>
+
+    <div class="audience__overlay" id="fullscreenOverlay">
+      <p class="audience__overlay-text">Нажмите для полноэкранного режима</p>
+      <p class="audience__overlay-hint">Окно покажет слайды, синхронизированные с панелью докладчика</p>
+    </div>
+  </div>
+
+  <script type="module" src="./js/audience.js"></script>
+</body>
+</html>

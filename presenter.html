@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Режим докладчика — PDF Presenter Mode</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="presenter">
+    <div class="presenter__main">
+      <section class="presenter__current">
+        <span class="presenter__current-label">Текущий слайд</span>
+        <div class="slide-frame">
+          <canvas id="currentCanvas"></canvas>
+        </div>
+      </section>
+
+      <aside class="presenter__sidebar">
+        <section class="presenter__next">
+          <span class="presenter__next-label">Следующий слайд</span>
+          <div class="slide-frame" id="nextFrame">
+            <canvas id="nextCanvas"></canvas>
+          </div>
+          <div class="presenter__next-end hidden" id="nextEnd">Конец презентации</div>
+        </section>
+
+        <div class="presenter__timer-panel">
+          <div class="timer-display" id="timerDisplay">00:00</div>
+          <div class="timer-controls">
+            <button type="button" class="btn btn--secondary btn--icon" id="timerToggle" title="Старт / Пауза">▶</button>
+            <button type="button" class="btn btn--secondary btn--icon" id="timerReset" title="Сброс">↺</button>
+          </div>
+          <div class="slide-counter">
+            Слайд <strong id="currentPage">1</strong> / <strong id="totalPages">—</strong>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="presenter__toolbar">
+      <button type="button" class="btn btn--secondary btn--icon" id="prevBtn" title="Предыдущий (←)">◀</button>
+      <button type="button" class="btn btn--secondary btn--icon" id="nextBtn" title="Следующий (→)">▶</button>
+      <span class="presenter__status" id="statusText">Загрузка…</span>
+      <span class="presenter__toolbar-spacer"></span>
+      <button type="button" class="btn btn--secondary" id="openAudienceBtn">Открыть экран зрителей</button>
+      <button type="button" class="btn btn--danger" id="exitBtn">Завершить</button>
+    </footer>
+  </div>
+
+  <div class="presenter__loading" id="loading">
+    <div class="spinner"></div>
+    <p>Загрузка презентации…</p>
+  </div>
+
+  <script type="module" src="./js/presenter.js"></script>
+</body>
+</html>

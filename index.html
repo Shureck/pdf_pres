@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Presenter Mode</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="landing">
+    <header class="landing__header">
+      <h1 class="landing__title">PDF Presenter Mode</h1>
+      <p class="landing__subtitle">Режим докладчика для PDF-презентаций — как в PowerPoint, с двумя экранами</p>
+    </header>
+
+    <div id="browserWarning" class="browser-warning"></div>
+
+    <div id="dropzone" class="dropzone">
+      <div class="dropzone__icon">📄</div>
+      <p class="dropzone__text">Перетащите PDF-файл сюда<br>или нажмите для выбора</p>
+      <button type="button" class="btn btn--secondary" id="selectBtn">Выбрать PDF</button>
+      <p class="dropzone__filename hidden" id="fileName"></p>
+    </div>
+
+    <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
+
+    <button type="button" class="btn btn--primary" id="startBtn" disabled>Начать презентацию</button>
+
+    <div class="instructions">
+      <ol>
+        <li>Подключите второй монитор или проектор</li>
+        <li>Загрузите PDF-файл презентации</li>
+        <li>Нажмите «Начать презентацию» — откроется режим докладчика</li>
+        <li>На втором экране автоматически откроется слайд-шоу</li>
+      </ol>
+    </div>
+  </div>
+
+  <script type="module">
+    import { savePdf, setSessionMeta } from './js/storage.js';
+    import {
+      openAudienceWindowImmediate,
+      positionAudienceWindow,
+      waitForWindowLoad,
+      requestAudienceFullscreen,
+      closeAudienceWindow,
+    } from './js/screen-manager.js';
+
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const selectBtn = document.getElementById('selectBtn');
+    const startBtn = document.getElementById('startBtn');
+    const fileNameEl = document.getElementById('fileName');
+    const browserWarning = document.getElementById('browserWarning');
+
+    let selectedFile = null;
+
+    function checkBrowserSupport() {
+      const issues = [];
+      if (typeof BroadcastChannel === 'undefined') {
+        issues.push('BroadcastChannel не поддерживается — синхронизация окон не будет работать.');
+      }
+      if (!window.indexedDB) {
+        issues.push('IndexedDB не поддерживается — невозможно сохранить PDF.');
+      }
+      if (issues.length) {
+        browserWarning.textContent = issues.join(' ');
+        browserWarning.classList.add('browser-warning--visible');
+      }
+    }
+
+    function setFile(file) {
+      if (!file || file.type !== 'application/pdf') {
+        alert('Пожалуйста, выберите PDF-файл.');
+        return;
+      }
+      if (file.size > 50 * 1024 * 1024) {
+        if (!confirm(`Файл большой (${(file.size / 1024 / 1024).toFixed(1)} МБ). Загрузка может занять время. Продолжить?`)) {
+          return;
+        }
+      }
+      selectedFile = file;
+      fileNameEl.textContent = file.name;
+      fileNameEl.classList.remove('hidden');
+      startBtn.disabled = false;
+    }
+
+    dropzone.addEventListener('click', (e) => {
+      if (e.target !== selectBtn) fileInput.click();
+    });
+
+    selectBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files[0]) setFile(fileInput.files[0]);
+    });
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dropzone--active');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('dropzone--active');
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dropzone--active');
+      const file = e.dataTransfer.files[0];
+      if (file) setFile(file);
+    });
+
+    startBtn.addEventListener('click', () => {
+      if (!selectedFile) return;
+
+      let audienceWin;
+      try {
+        audienceWin = openAudienceWindowImmediate('./audience.html?auto=1');
+      } catch (err) {
+        alert(err.message);
+        return;
+      }
+
+      startBtn.disabled = true;
+      startBtn.textContent = 'Загрузка…';
+
+      (async () => {
+        try {
+          await savePdf(selectedFile);
+          setSessionMeta({ fileName: selectedFile.name, startedAt: Date.now() });
+          await positionAudienceWindow(audienceWin);
+          await waitForWindowLoad(audienceWin);
+          await requestAudienceFullscreen(audienceWin);
+          window.location.href = './presenter.html';
+        } catch (err) {
+          closeAudienceWindow(audienceWin);
+          alert('Ошибка: ' + err.message);
+          startBtn.disabled = false;
+          startBtn.textContent = 'Начать презентацию';
+        }
+      })();
+    });
+
+    checkBrowserSupport();
+  </script>
+</body>
+</html>
