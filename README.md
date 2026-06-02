@@ -2,6 +2,8 @@
 
 Статический веб-сайт для GitHub Pages: режим докладчика для PDF-презентаций, аналогичный PowerPoint.
 
+**Демо:** https://shureck.github.io/pdf_pres/
+
 ## Возможности
 
 - Загрузка PDF локально (файл не отправляется на сервер)
@@ -31,10 +33,15 @@
 
 ## Деплой на GitHub Pages
 
-1. Создайте репозиторий и загрузите содержимое папки `presenter_mode`
-2. В репозитории: **Settings → Pages**
-3. Source: ветка `main`, папка `/ (root)`
-4. Сайт будет доступен по адресу `https://<username>.github.io/<repo>/`
+Сайт развёрнут на GitHub Pages из ветки `main` (корень репозитория).
+
+**URL:** https://shureck.github.io/pdf_pres/
+
+Для форка или своего репозитория:
+
+1. Загрузите файлы в репозиторий
+2. **Settings → Pages** → Source: ветка `main`, папка `/ (root)`
+3. Сайт будет доступен по адресу `https://<username>.github.io/<repo>/`
 
 Файл `.nojekyll` уже включён — GitHub Pages корректно отдаст все файлы.
 
